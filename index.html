@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodieHub - Premium Restaurant</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bg: {
+              primary: '#0a0a0f',
+              secondary: '#141419',
+              tertiary: '#1e1e26',
+            },
+            accent: {
+              primary: '#ff6b35',
+              secondary: '#f7931e',
+              glow: 'rgba(255, 107, 53, 0.4)',
+            },
+            text: {
+              primary: '#ffffff',
+              secondary: '#b0b0b8',
+              muted: '#6b6b75',
+            },
+            border: {
+              DEFAULT: '#2a2a35',
+            },
+            success: '#22c55e',
+          },
+          fontFamily: {
+            heading: ['Poppins', 'system-ui', 'sans-serif'],
+            body: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #ff6b35 #141419;
+    }
+    *::-webkit-scrollbar {
+      width: 8px;
+    }
+    *::-webkit-scrollbar-track {
+      background: #141419;
+    }
+    *::-webkit-scrollbar-thumb {
+      background: #ff6b35;
+      border-radius: 4px;
+    }
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #0a0a0f;
+      color: #ffffff;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Poppins', system-ui, sans-serif;
+    }
+    .glass {
+      background: rgba(20, 20, 25, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .glow-text {
+      text-shadow: 0 0 20px rgba(255, 107, 53, 0.3), 0 2px 4px rgba(0, 0, 0, 0.8);
+    }
+    .glow-box {
+      box-shadow: 0 0 30px rgba(255, 107, 53, 0.3);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(255, 107, 53, 0.4);
+    }
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+    .food-card {
+      transition: all 0.3s ease;
+    }
+    .food-card:hover {
+      transform: translateY(-8px);
+    }
+    .food-card:hover .food-image {
+      transform: scale(1.08);
+    }
+    .food-image {
+      transition: transform 0.4s ease;
+    }
+    .page {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .page.active {
+      display: block;
+      opacity: 1;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 107, 53, 0.4); }
+      50% { box-shadow: 0 0 40px rgba(255, 107, 53, 0.6); }
+    }
+    @keyframes bounce-subtle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .float-animation {
+      animation: float 3s ease-in-out infinite;
+    }
+    .pulse-glow {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    #hero-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      opacity: 0.6;
+    }
+    .hero-section {
+      background: radial-gradient(ellipse at center, #1e1e26 0%, #0a0a0f 70%);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 10;
+    }
+    .cart-sidebar {
+      transform: translateX(100%);
+      transition: transform 0.4s ease;
+    }
+    .cart-sidebar.open {
+      transform: translateX(0);
+    }
+    .cart-overlay {
+      opacity: 0;
+      visibility: hidden;
+      transition: all 0.3s ease;
+    }
+    .cart-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+    .whatsapp-btn {
+      animation: bounce-subtle 2s ease-in-out infinite;
+    }
+    .skeleton {
+      background: linear-gradient(90deg, #1e1e26 25%, #2a2a35 50%, #1e1e26 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .category-tab {
+      transition: all 0.3s ease;
+    }
+    .category-tab.active {
+      background: rgba(255, 107, 53, 0.1);
+      border-color: #ff6b35;
+      color: #ff6b35;
+    }
+    .nav-link {
+      position: relative;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: #ff6b35;
+      transition: width 0.3s ease;
+    }
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 100%;
+    }
+    .fade-in {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.6s ease;
+    }
+    .fade-in.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .quantity-btn {
+      transition: all 0.2s ease;
+    }
+    .quantity-btn:hover:not(:disabled) {
+      background: #ff6b35;
+      color: white;
+    }
+    .quantity-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-bg-primary text-white overflow-x-hidden">
+  <!-- Navigation -->
+  <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 glass border-b border-border transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 md:h-20">
+        <a href="#home" class="flex items-center space-x-2" onclick="navigateTo('home')">
+          <span class="text-2xl font-bold font-heading text-white">Foodie<span class="text-accent-primary">Hub</span></span>
+        </a>
+        
+        <div class="hidden md:flex items-center space-x-8">
+          <a href="#home" onclick="navigateTo('home')" class="nav-link text-text-secondary hover:text-white transition-colors" data-page="home">Home</a>
+          <a href="#menu" onclick="navigateTo('menu')" class="nav-link text-text-secondary hover:text-white transition-colors" data-page="menu">Menu</a>
+          <a href="#contact-section" onclick="navigateTo('home'); setTimeout(() => document.getElementById('contact-section').scrollIntoView({behavior: 'smooth'}), 100);" class="nav-link text-text-secondary hover:text-white transition-colors">Contact</a>
+        </div>
+        
+        <div class="flex items-center space-x-4">
+          <button onclick="toggleCart()" class="relative p-2 text-text-secondary hover:text-white transition-colors">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+            </svg>
+            <span id="cart-badge" class="absolute -top-1 -right-1 bg-accent-primary text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+          </button>
+          
+          <button id="mobile-menu-btn" class="md:hidden p-2 text-text-secondary hover:text-white" onclick="toggleMobileMenu()">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Mobile Menu -->
+      <div id="mobile-menu" class="md:hidden hidden bg-bg-secondary border-t border-border">
+        <div class="px-4 py-4 space-y-3">
+          <a href="#home" onclick="navigateTo('home'); toggleMobileMenu();" class="block py-3 text-base text-text-secondary hover:text-white font-medium">Home</a>
+          <a href="#menu" onclick="navigateTo('menu'); toggleMobileMenu();" class="block py-3 text-base text-text-secondary hover:text-white font-medium">Menu</a>
+          <a href="#home" onclick="navigateTo('home'); setTimeout(() => { toggleMobileMenu(); document.getElementById('contact-section').scrollIntoView({behavior: 'smooth'}); }, 100);" class="block py-3 text-base text-text-secondary hover:text-white font-medium">Contact</a>
+        </div>
+      </div>
+    </nav>
+
+  <!-- Home Page -->
+  <section id="home-page" class="page active">
+    <!-- Hero Section -->
+    <div class="hero-section relative min-h-screen flex items-center justify-center overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-b from-bg-primary/70 via-bg-primary/50 to-bg-primary z-10"></div>
+      <canvas id="hero-canvas"></canvas>
+      <div class="hero-content text-center px-4 max-w-4xl mx-auto relative z-20">
+        <h1 class="text-4xl sm:text-5xl md:text-7xl font-bold font-heading mb-6 text-white drop-shadow-lg">
+          Delicious Food<br><span class="text-accent-primary">Delivered Fast</span>
+        </h1>
+        <p class="text-lg sm:text-xl text-gray-200 mb-8 max-w-2xl mx-auto drop-shadow-md">
+          Order directly from us, no extra commission. Fresh ingredients, authentic flavors, delivered to your doorstep.
+        </p>
+        <button onclick="navigateTo('menu')" class="btn-primary px-8 py-4 rounded-full text-white font-semibold text-lg glow-box inline-flex items-center space-x-2">
+          <span>Order Now</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 float-animation">
+        <svg class="w-6 h-6 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Featured Categories -->
+    <div class="py-20 px-4">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12 fade-in">
+          <h2 class="text-3xl md:text-4xl font-bold font-heading mb-4">Our Menu</h2>
+          <p class="text-text-secondary">Explore our delicious selection of food</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div onclick="navigateTo('menu'); setCategory('pizza')" class="food-card cursor-pointer bg-bg-secondary rounded-2xl overflow-hidden fade-in">
+            <div class="h-48 overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=300&fit=crop" alt="Pizza" class="w-full h-full object-cover food-image" loading="lazy">
+            </div>
+            <div class="p-6">
+              <h3 class="text-xl font-semibold font-heading mb-2">Pizza</h3>
+              <p class="text-text-secondary text-sm">Authentic Italian pizzas with fresh toppings</p>
+            </div>
+          </div>
+          <div onclick="navigateTo('menu'); setCategory('burgers')" class="food-card cursor-pointer bg-bg-secondary rounded-2xl overflow-hidden fade-in">
+            <div class="h-48 overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=300&fit=crop" alt="Burgers" class="w-full h-full object-cover food-image" loading="lazy">
+            </div>
+            <div class="p-6">
+              <h3 class="text-xl font-semibold font-heading mb-2">Burgers</h3>
+              <p class="text-text-secondary text-sm">Juicy handmade burgers with premium beef</p>
+            </div>
+          </div>
+          <div onclick="navigateTo('menu'); setCategory('drinks')" class="food-card cursor-pointer bg-bg-secondary rounded-2xl overflow-hidden fade-in">
+            <div class="h-48 overflow-hidden">
+              <img src="https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&h=300&fit=crop" alt="Drinks" class="w-full h-full object-cover food-image" loading="lazy">
+            </div>
+            <div class="p-6">
+              <h3 class="text-xl font-semibold font-heading mb-2">Drinks</h3>
+              <p class="text-text-secondary text-sm">Refreshing beverages and fresh juices</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Why Choose Us -->
+    <div class="py-20 px-4 bg-bg-secondary">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12 fade-in">
+          <h2 class="text-3xl md:text-4xl font-bold font-heading mb-4">Why Choose Us</h2>
+          <p class="text-text-secondary">The best experience for your taste buds</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+          <div class="text-center fade-in">
+            <div class="w-16 h-16 mx-auto mb-4 bg-accent-primary/10 rounded-full flex items-center justify-center">
+              <svg class="w-8 h-8 text-accent-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">Fast Delivery</h3>
+            <p class="text-text-secondary text-sm">Quick and reliable delivery within 30 minutes</p>
+          </div>
+          <div class="text-center fade-in">
+            <div class="w-16 h-16 mx-auto mb-4 bg-accent-primary/10 rounded-full flex items-center justify-center">
+              <svg class="w-8 h-8 text-accent-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">Fresh Ingredients</h3>
+            <p class="text-text-secondary text-sm">Quality ingredients sourced daily</p>
+          </div>
+          <div class="text-center fade-in">
+            <div class="w-16 h-16 mx-auto mb-4 bg-accent-primary/10 rounded-full flex items-center justify-center">
+              <svg class="w-8 h-8 text-accent-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">No Extra Fees</h3>
+            <p class="text-text-secondary text-sm">Order directly, pay no commission</p>
+          </div>
+          <div class="text-center fade-in">
+            <div class="w-16 h-16 mx-auto mb-4 bg-accent-primary/10 rounded-full flex items-center justify-center">
+              <svg class="w-8 h-8 text-accent-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+              </svg>
+            </div>
+            <h3 class="text-lg font-semibold mb-2">Easy WhatsApp</h3>
+            <p class="text-text-secondary text-sm">Order via WhatsApp in seconds</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Popular Items -->
+    <div class="py-20 px-4">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12 fade-in">
+          <h2 class="text-3xl md:text-4xl font-bold font-heading mb-4">Popular Items</h2>
+          <p class="text-text-secondary">Customer favorites</p>
+        </div>
+        <div id="popular-items" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Contact Section -->
+    <section id="contact-section" class="py-20 px-4 bg-bg-secondary">
+      <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-12 fade-in">
+          <h2 class="text-3xl md:text-4xl font-bold font-heading mb-4">Visit Us</h2>
+          <p class="text-text-secondary">Come hungry, leave happy</p>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          <div class="fade-in">
+            <div class="bg-bg-tertiary rounded-2xl p-8 mb-6">
+              <h3 class="text-xl font-semibold font-heading mb-6">Opening Hours</h3>
+              <div class="space-y-4">
+                <div class="flex justify-between">
+                  <span class="text-text-secondary">Monday - Friday</span>
+                  <span class="text-white">11:00 AM - 10:00 PM</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-text-secondary">Saturday</span>
+                  <span class="text-white">10:00 AM - 11:00 PM</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-text-secondary">Sunday</span>
+                  <span class="text-white">11:00 AM - 9:00 PM</span>
+                </div>
+              </div>
+            </div>
+            <div class="bg-bg-tertiary rounded-2xl p-8">
+              <h3 class="text-xl font-semibold font-heading mb-6">Contact Info</h3>
+              <div class="space-y-4">
+                <div class="flex items-center space-x-3">
+                  <svg class="w-5 h-5 text-accent-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                  </svg>
+                  <span class="text-text-secondary">123 Food Street, Flavor Town</span>
+                </div>
+                <div class="flex items-center space-x-3">
+                  <svg class="w-5 h-5 text-accent-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                  </svg>
+                  <a href="tel:+1234567890" class="text-text-secondary hover:text-accent-primary transition-colors">+1 (234) 567-890</a>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="fade-in rounded-2xl overflow-hidden h-80 lg:h-auto">
+            <iframe 
+              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d387193.30591910525!2d-74.25986432970718!3d40.697149413097!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c24fa5d33f083b%3A0xc80b8f06e177fe62!2sNew%20York%2C%20NY%2C%20USA!5e0!3m2!1sen!2s!4v1699999999999!5m2!1sen!2s"
+              width="100%" 
+              height="100%" 
+              style="border:0; min-height: 320px;" 
+              allowfullscreen="" 
+              loading="lazy" 
+              referrerpolicy="no-referrer-when-downgrade"
+              class="rounded-2xl">
+            </iframe>
+          </div>
+        </div>
+      </div>
+    </section>
+  </section>
+
+  <!-- Menu Page -->
+  <section id="menu-page" class="page pt-20">
+    <div class="max-w-7xl mx-auto px-4 py-8">
+      <h1 class="text-3xl md:text-4xl font-bold font-heading mb-8 text-center">Our Menu</h1>
+      
+      <!-- Category Tabs -->
+      <div class="flex justify-center space-x-2 sm:space-x-4 mb-8 overflow-x-auto pb-4 px-2">
+        <button onclick="setCategory('all')" class="category-tab px-4 py-2 sm:px-6 sm:py-2 rounded-full border border-border text-text-secondary whitespace-nowrap active text-sm sm:text-base" data-category="all">
+          All Items
+        </button>
+        <button onclick="setCategory('pizza')" class="category-tab px-4 py-2 sm:px-6 sm:py-2 rounded-full border border-border text-text-secondary whitespace-nowrap text-sm sm:text-base" data-category="pizza">
+          Pizza
+        </button>
+        <button onclick="setCategory('burgers')" class="category-tab px-4 py-2 sm:px-6 sm:py-2 rounded-full border border-border text-text-secondary whitespace-nowrap text-sm sm:text-base" data-category="burgers">
+          Burgers
+        </button>
+        <button onclick="setCategory('drinks')" class="category-tab px-4 py-2 sm:px-6 sm:py-2 rounded-full border border-border text-text-secondary whitespace-nowrap text-sm sm:text-base" data-category="drinks">
+          Drinks
+        </button>
+      </div>
+      
+      <!-- Menu Grid -->
+      <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Checkout Page -->
+  <section id="checkout-page" class="page pt-20 min-h-screen">
+    <div class="max-w-4xl mx-auto px-4 py-8">
+      <button onclick="navigateTo('menu')" class="flex items-center space-x-2 text-text-secondary hover:text-white mb-8 transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+        </svg>
+        <span>Back to Menu</span>
+      </button>
+      
+      <h1 class="text-3xl md:text-4xl font-bold font-heading mb-8">Checkout</h1>
+      
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Order Summary -->
+        <div class="bg-bg-secondary rounded-2xl p-6">
+          <h2 class="text-xl font-semibold font-heading mb-6">Order Summary</h2>
+          <div id="checkout-items" class="space-y-4 mb-6 max-h-80 overflow-y-auto">
+            <!-- Populated by JS -->
+          </div>
+          <div class="border-t border-border pt-4 space-y-2">
+            <div class="flex justify-between text-text-secondary">
+              <span>Subtotal</span>
+              <span id="checkout-subtotal">$0.00</span>
+            </div>
+            <div class="flex justify-between text-text-secondary">
+              <span>Delivery</span>
+              <span>$2.99</span>
+            </div>
+            <div class="flex justify-between text-xl font-semibold pt-2 border-t border-border">
+              <span>Total</span>
+              <span id="checkout-total" class="text-accent-primary">$0.00</span>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Customer Form -->
+        <div class="bg-bg-secondary rounded-2xl p-6">
+          <h2 class="text-xl font-semibold font-heading mb-6">Delivery Details</h2>
+          <form id="checkout-form" class="space-y-4">
+            <div>
+              <label class="block text-sm text-text-secondary mb-2">Full Name *</label>
+              <input type="text" id="customer-name" required class="w-full bg-bg-tertiary border border-border rounded-lg px-4 py-3 text-white focus:outline-none focus:border-accent-primary transition-colors" placeholder="John Doe">
+            </div>
+            <div>
+              <label class="block text-sm text-text-secondary mb-2">Phone Number *</label>
+              <input type="tel" id="customer-phone" required class="w-full bg-bg-tertiary border border-border rounded-lg px-4 py-3 text-white focus:outline-none focus:border-accent-primary transition-colors" placeholder="+1 (234) 567-890">
+            </div>
+            <div>
+              <label class="block text-sm text-text-secondary mb-2">Delivery Address *</label>
+              <textarea id="customer-address" required rows="3" class="w-full bg-bg-tertiary border border-border rounded-lg px-4 py-3 text-white focus:outline-none focus:border-accent-primary transition-colors resize-none" placeholder="123 Main St, Apt 4, City, State 12345"></textarea>
+            </div>
+            <div>
+              <label class="block text-sm text-text-secondary mb-2">Special Instructions (Optional)</label>
+              <textarea id="customer-notes" rows="2" class="w-full bg-bg-tertiary border border-border rounded-lg px-4 py-3 text-white focus:outline-none focus:border-accent-primary transition-colors resize-none" placeholder="Ring doorbell, extra napkins, etc."></textarea>
+            </div>
+          </form>
+          <button onclick="submitOrder()" class="w-full btn-primary py-4 rounded-lg text-white font-semibold mt-6 flex items-center justify-center space-x-2">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+            <span>Send Order via WhatsApp</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="bg-bg-secondary border-t border-border py-12 px-4">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+        <div>
+          <span class="text-2xl font-bold font-heading text-white">Foodie<span class="text-accent-primary">Hub</span></span>
+          <p class="text-text-secondary mt-2 text-sm">Premium food delivery service. Fresh ingredients, authentic flavors.</p>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4">Quick Links</h4>
+          <ul class="space-y-2 text-text-secondary text-sm">
+            <li><a href="#home" onclick="navigateTo('home')" class="hover:text-accent-primary transition-colors">Home</a></li>
+            <li><a href="#menu" onclick="navigateTo('menu')" class="hover:text-accent-primary transition-colors">Menu</a></li>
+            <li><a href="#home" onclick="navigateTo('home'); setTimeout(() => document.getElementById('contact-section').scrollIntoView({behavior: 'smooth'}), 100);" class="hover:text-accent-primary transition-colors">Contact</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4">Contact</h4>
+          <ul class="space-y-2 text-text-secondary text-sm">
+            <li>+1 (234) 567-890</li>
+            <li>info@foodiehub.com</li>
+            <li>123 Food Street</li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="font-semibold mb-4">Follow Us</h4>
+          <div class="flex space-x-4">
+            <a href="#" class="w-10 h-10 bg-bg-tertiary rounded-full flex items-center justify-center text-text-secondary hover:text-accent-primary hover:bg-accent-primary/10 transition-colors">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z"/></svg>
+            </a>
+            <a href="#" class="w-10 h-10 bg-bg-tertiary rounded-full flex items-center justify-center text-text-secondary hover:text-accent-primary hover:bg-accent-primary/10 transition-colors">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>
+            </a>
+            <a href="#" class="w-10 h-10 bg-bg-tertiary rounded-full flex items-center justify-center text-text-secondary hover:text-accent-primary hover:bg-accent-primary/10 transition-colors">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .731.593 1.324 1.325 1.324h11.495v-9.294h-3.128v-3.622h3.128v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.463.099 2.795.143v3.24l-1.918.001c-1.504 0-1.795.715-1.795 1.763v2.313h3.587l-.467 3.622h-3.12v9.293h6.116c.73 0 1.323-.593 1.323-1.325v-21.35c0-.732-.593-1.325-1.325-1.325z"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-border pt-8 text-center text-text-muted text-sm">
+        <p>&copy; 2024 FoodieHub. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cart Sidebar -->
+  <div id="cart-overlay" class="cart-overlay fixed inset-0 bg-black/60 z-50" onclick="toggleCart()"></div>
+  <div id="cart-sidebar" class="cart-sidebar fixed top-0 right-0 w-full max-w-md h-full bg-bg-primary z-50 flex flex-col">
+    <div class="p-6 border-b border-border flex items-center justify-between">
+      <h2 class="text-xl font-semibold font-heading">Your Cart</h2>
+      <button onclick="toggleCart()" class="p-2 text-text-secondary hover:text-white transition-colors">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+    <div id="cart-items" class="flex-1 overflow-y-auto p-6">
+      <!-- Populated by JS -->
+    </div>
+    <div id="cart-footer" class="p-6 border-t border-border">
+      <div class="flex justify-between mb-4">
+        <span class="text-text-secondary">Subtotal</span>
+        <span id="cart-subtotal" class="font-semibold">$0.00</span>
+      </div>
+      <button onclick="navigateTo('checkout'); toggleCart();" class="w-full btn-primary py-4 rounded-lg text-white font-semibold">
+        Proceed to Checkout
+      </button>
+      <button onclick="clearCart()" class="w-full mt-3 py-2 text-text-secondary hover:text-red-500 transition-colors text-sm">
+        Clear Cart
+      </button>
+    </div>
+  </div>
+
+  <!-- WhatsApp Floating Button -->
+  <a href="https://wa.me/1234567890?text=Hi!%20I'd%20like%20to%20place%20an%20order" target="_blank" class="whatsapp-btn fixed bottom-6 right-6 w-14 h-14 bg-green-500 rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform z-40">
+    <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 24 24">
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+    </svg>
+  </a>
+
+  <script>
+    // Menu Data
+    const menuItems = [
+      { id: 'p1', name: 'Margherita Pizza', description: 'Fresh tomatoes, mozzarella, basil', price: 14.99, category: 'pizza', image: 'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400&h=300&fit=crop', popular: true },
+      { id: 'p2', name: 'Pepperoni Supreme', description: 'Loaded with pepperoni and cheese', price: 16.99, category: 'pizza', image: 'https://images.unsplash.com/photo-1628840042765-356cda07504e?w=400&h=300&fit=crop', popular: false },
+      { id: 'p3', name: 'BBQ Chicken Pizza', description: 'Grilled chicken, BBQ sauce, red onions', price: 17.99, category: 'pizza', image: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=300&fit=crop', popular: true },
+      { id: 'p4', name: 'Veggie Delight', description: 'Bell peppers, mushrooms, olives, onions', price: 15.99, category: 'pizza', image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&h=300&fit=crop', popular: false },
+      { id: 'b1', name: 'Classic Beef Burger', description: '180g beef patty, lettuce, tomato, cheese', price: 12.99, category: 'burgers', image: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=300&fit=crop', popular: true },
+      { id: 'b2', name: 'Bacon BBQ Burger', description: 'Crispy bacon, BBQ sauce, onion rings', price: 14.99, category: 'burgers', image: 'https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=400&h=300&fit=crop', popular: false },
+      { id: 'b3', name: 'Double Stack', description: 'Two beef patties, double cheese', price: 16.99, category: 'burgers', image: 'https://images.unsplash.com/photo-1594212699903-ec8a3eca50f5?w=400&h=300&fit=crop', popular: true },
+      { id: 'b4', name: 'Mushroom Swiss', description: 'Sauteed mushrooms, melted Swiss cheese', price: 13.99, category: 'burgers', image: 'https://images.unsplash.com/photo-1572802419224-296b0aeee0d9?w=400&h=300&fit=crop', popular: false },
+      { id: 'd1', name: 'Fresh Lemonade', description: 'Freshly squeezed lemons, mint', price: 4.99, category: 'drinks', image: 'https://images.unsplash.com/photo-1621263764928-df1444c5e859?w=400&h=300&fit=crop', popular: true },
+      { id: 'd2', name: 'Chocolate Shake', description: 'Rich Belgian chocolate, whipped cream', price: 5.99, category: 'drinks', image: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400&h=300&fit=crop', popular: false },
+      { id: 'd3', name: 'Iced Coffee', description: 'Cold brew with cream and sugar', price: 4.49, category: 'drinks', image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&h=300&fit=crop', popular: true },
+      { id: 'd4', name: 'Mango Smoothie', description: 'Fresh mangoes, yogurt, honey', price: 5.49, category: 'drinks', image: 'https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&h=300&fit=crop', popular: false },
+    ];
+
+    // Cart State
+    let cart = JSON.parse(localStorage.getItem('cart')) || [];
+    let currentCategory = 'all';
+    const WHATSAPP_NUMBER = '1234567890';
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', () => {
+      initThreeJS();
+      renderMenu();
+      renderPopularItems();
+      updateCartUI();
+      handleHashNavigation();
+      initScrollAnimations();
+      
+      window.addEventListener('hashchange', handleHashNavigation);
+    });
+
+    // Navigation
+    function navigateTo(page) {
+      window.location.hash = page;
+    }
+
+    function handleHashNavigation() {
+      const hash = window.location.hash.slice(1) || 'home';
+      const pages = document.querySelectorAll('.page');
+      const navLinks = document.querySelectorAll('.nav-link');
+      
+      pages.forEach(p => p.classList.remove('active'));
+      navLinks.forEach(l => l.classList.remove('active'));
+      
+      const targetPage = document.getElementById(`${hash}-page`);
+      if (targetPage) {
+        targetPage.classList.add('active');
+        window.scrollTo(0, 0);
+      }
+      
+      navLinks.forEach(l => {
+        if (l.getAttribute('data-page') === hash) {
+          l.classList.add('active');
+        }
+      });
+    }
+
+    // Mobile Menu
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    // Menu Functions
+    function setCategory(category) {
+      currentCategory = category;
+      const tabs = document.querySelectorAll('.category-tab');
+      tabs.forEach(tab => {
+        tab.classList.remove('active');
+        if (tab.dataset.category === category) {
+          tab.classList.add('active');
+        }
+      });
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const grid = document.getElementById('menu-grid');
+      const items = currentCategory === 'all' 
+        ? menuItems 
+        : menuItems.filter(item => item.category === currentCategory);
+      
+      grid.innerHTML = items.map(item => createFoodCard(item)).join('');
+    }
+
+    function renderPopularItems() {
+      const grid = document.getElementById('popular-items');
+      const popular = menuItems.filter(item => item.popular);
+      grid.innerHTML = popular.map(item => createFoodCard(item)).join('');
+    }
+
+    function createFoodCard(item) {
+      const inCart = cart.find(c => c.item.id === item.id);
+      return `
+        <div class="food-card bg-bg-secondary rounded-2xl overflow-hidden">
+          <div class="relative h-40 sm:h-48 overflow-hidden">
+            <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover food-image" loading="lazy">
+            ${item.popular ? '<span class="absolute top-2 left-2 sm:top-3 sm:left-3 bg-accent-primary text-white text-xs font-semibold px-2 py-1 rounded-full">Popular</span>' : ''}
+          </div>
+          <div class="p-3 sm:p-5">
+            <h3 class="font-semibold font-heading mb-1 text-base sm:text-lg">${item.name}</h3>
+            <p class="text-text-secondary text-sm mb-2 sm:mb-3 line-clamp-2">${item.description}</p>
+            <div class="flex items-center justify-between">
+              <span class="text-accent-primary font-bold text-base sm:text-lg">$${item.price.toFixed(2)}</span>
+              <button 
+                onclick="${inCart ? `updateQuantity('${item.id}', '${inCart.quantity >= 10 ? 'max' : 'plus'}')` : `addToCart('${item.id}')`}"
+                class="px-3 py-2 sm:px-4 sm:py-2 rounded-lg ${inCart ? 'bg-accent-primary/20 text-accent-primary' : 'btn-primary text-white'} text-sm font-medium transition-colors flex items-center space-x-1">
+                ${inCart ? `
+                  <span>${inCart.quantity}</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                  </svg>
+                ` : `
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                  </svg>
+                  <span>Add</span>
+                `}
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Cart Functions
+    function addToCart(itemId) {
+      const item = menuItems.find(i => i.id === itemId);
+      if (item) {
+        cart.push({ item, quantity: 1 });
+        saveCart();
+        updateCartUI();
+        renderMenu();
+        renderPopularItems();
+        showNotification(`${item.name} added to cart!`);
+      }
+    }
+
+    function updateQuantity(itemId, action) {
+      const cartItem = cart.find(c => c.item.id === itemId);
+      if (cartItem) {
+        if (action === 'plus' && cartItem.quantity < 10) {
+          cartItem.quantity++;
+        } else if (action === 'minus') {
+          if (cartItem.quantity > 1) {
+            cartItem.quantity--;
+          } else {
+            removeFromCart(itemId);
+            return;
+          }
+        } else if (action === 'max') {
+          showNotification('Maximum quantity reached');
+          return;
+        }
+        saveCart();
+        updateCartUI();
+        renderMenu();
+        renderPopularItems();
+      }
+    }
+
+    function removeFromCart(itemId) {
+      cart = cart.filter(c => c.item.id !== itemId);
+      saveCart();
+      updateCartUI();
+      renderMenu();
+      renderPopularItems();
+    }
+
+    function clearCart() {
+      cart = [];
+      saveCart();
+      updateCartUI();
+      renderMenu();
+      renderPopularItems();
+      showNotification('Cart cleared');
+    }
+
+    function saveCart() {
+      localStorage.setItem('cart', JSON.stringify(cart));
+    }
+
+    function updateCartUI() {
+      const badge = document.getElementById('cart-badge');
+      const cartItems = document.getElementById('cart-items');
+      const cartSubtotal = document.getElementById('cart-subtotal');
+      const checkoutItems = document.getElementById('checkout-items');
+      const checkoutSubtotal = document.getElementById('checkout-subtotal');
+      const checkoutTotal = document.getElementById('checkout-total');
+      
+      const totalItems = cart.reduce((sum, c) => sum + c.quantity, 0);
+      const subtotal = cart.reduce((sum, c) => sum + (c.item.price * c.quantity), 0);
+      
+      badge.textContent = totalItems;
+      badge.classList.toggle('hidden', totalItems === 0);
+      
+      if (cart.length === 0) {
+        cartItems.innerHTML = `
+          <div class="text-center py-8">
+            <svg class="w-16 h-16 mx-auto text-text-muted mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+            </svg>
+            <p class="text-text-secondary">Your cart is empty</p>
+            <button onclick="navigateTo('menu'); toggleCart();" class="mt-4 text-accent-primary hover:underline">Browse Menu</button>
+          </div>
+        `;
+        document.getElementById('cart-footer').classList.add('hidden');
+      } else {
+        document.getElementById('cart-footer').classList.remove('hidden');
+        cartItems.innerHTML = cart.map(c => `
+          <div class="flex items-center space-x-4 bg-bg-tertiary rounded-lg p-3">
+            <img src="${c.item.image}" alt="${c.item.name}" class="w-16 h-16 rounded-lg object-cover">
+            <div class="flex-1 min-w-0">
+              <h4 class="font-medium truncate">${c.item.name}</h4>
+              <p class="text-accent-primary text-sm">$${c.item.price.toFixed(2)}</p>
+            </div>
+            <div class="flex items-center space-x-2">
+              <button onclick="updateQuantity('${c.item.id}', 'minus')" class="quantity-btn w-8 h-8 rounded-full bg-bg-secondary flex items-center justify-center">-</button>
+              <span class="w-8 text-center">${c.quantity}</span>
+              <button onclick="updateQuantity('${c.item.id}', 'plus')" class="quantity-btn w-8 h-8 rounded-full bg-bg-secondary flex items-center justify-center">+</button>
+            </div>
+            <button onclick="removeFromCart('${c.item.id}')" class="p-1 text-text-muted hover:text-red-500 transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+              </svg>
+            </button>
+          </div>
+        `).join('');
+        cartSubtotal.textContent = `$${subtotal.toFixed(2)}`;
+      }
+      
+      if (checkoutItems) {
+        checkoutItems.innerHTML = cart.map(c => `
+          <div class="flex items-center space-x-4">
+            <img src="${c.item.image}" alt="${c.item.name}" class="w-12 h-12 rounded-lg object-cover">
+            <div class="flex-1">
+              <h4 class="font-medium">${c.item.name}</h4>
+              <p class="text-text-secondary text-sm">Qty: ${c.quantity}</p>
+            </div>
+            <span class="text-accent-primary">$${(c.item.price * c.quantity).toFixed(2)}</span>
+          </div>
+        `).join('');
+        checkoutSubtotal.textContent = `$${subtotal.toFixed(2)}`;
+        checkoutTotal.textContent = `$${(subtotal + 2.99).toFixed(2)}`;
+      }
+    }
+
+    function toggleCart() {
+      const sidebar = document.getElementById('cart-sidebar');
+      const overlay = document.getElementById('cart-overlay');
+      sidebar.classList.toggle('open');
+      overlay.classList.toggle('open');
+      document.body.style.overflow = sidebar.classList.contains('open') ? 'hidden' : '';
+    }
+
+    // Checkout & WhatsApp
+    function submitOrder() {
+      const name = document.getElementById('customer-name').value.trim();
+      const phone = document.getElementById('customer-phone').value.trim();
+      const address = document.getElementById('customer-address').value.trim();
+      const notes = document.getElementById('customer-notes')?.value.trim() || '';
+      
+      if (!name || !phone || !address) {
+        showNotification('Please fill in all required fields', 'error');
+        return;
+      }
+      
+      if (cart.length === 0) {
+        showNotification('Your cart is empty', 'error');
+        return;
+      }
+      
+      const subtotal = cart.reduce((sum, c) => sum + (c.item.price * c.quantity), 0);
+      const total = subtotal + 2.99;
+      
+      let message = `🍔 *New Order from FoodieHub*\n\n`;
+      message += `👤 *Customer:* ${name}\n`;
+      message += `📞 *Phone:* ${phone}\n`;
+      message += `📍 *Address:* ${address}\n`;
+      if (notes) message += `📝 *Notes:* ${notes}\n`;
+      message += `\n📋 *Order Details:*\n`;
+      
+      cart.forEach((c, i) => {
+        message += `${i + 1}. ${c.item.name} x${c.quantity} - $${(c.item.price * c.quantity).toFixed(2)}\n`;
+      });
+      
+      message += `\n💰 *Subtotal:* $${subtotal.toFixed(2)}`;
+      message += `\n🚚 *Delivery:* $2.99`;
+      message += `\n✨ *Total:* $${total.toFixed(2)}`;
+      
+      const encodedMessage = encodeURIComponent(message);
+      const whatsappURL = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodedMessage}`;
+      
+      window.open(whatsappURL, '_blank');
+      
+      showNotification('Opening WhatsApp...');
+    }
+
+    // Notifications
+    function showNotification(message, type = 'success') {
+      const existing = document.querySelector('.notification');
+      if (existing) existing.remove();
+      
+      const notification = document.createElement('div');
+      notification.className = `notification fixed top-24 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-full text-white font-medium z-50 ${type === 'error' ? 'bg-red-500' : 'bg-success'}`;
+      notification.textContent = message;
+      document.body.appendChild(notification);
+      
+      gsap.fromTo(notification, { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.3 });
+      
+      setTimeout(() => {
+        gsap.to(notification, { opacity: 0, y: -20, duration: 0.3, onComplete: () => notification.remove() });
+      }, 2500);
+    }
+
+    // Scroll Animations
+    function initScrollAnimations() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, { threshold: 0.1 });
+      
+      document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+    }
+
+    // Three.js 3D Hero
+    function initThreeJS() {
+      const canvas = document.getElementById('hero-canvas');
+      if (!canvas) return;
+      
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      
+      // Lighting
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.3);
+      scene.add(ambientLight);
+      
+      const spotLight1 = new THREE.SpotLight(0xff6b35, 0.5);
+      spotLight1.position.set(5, 5, 5);
+      scene.add(spotLight1);
+      
+      const spotLight2 = new THREE.SpotLight(0xf7931e, 0.3);
+      spotLight2.position.set(-5, 3, -5);
+      scene.add(spotLight2);
+      
+      const pointLight = new THREE.PointLight(0xff6b35, 0.3);
+      pointLight.position.set(0, 2, 3);
+      scene.add(pointLight);
+      
+      // Create Burger
+      const burger = new THREE.Group();
+      
+      // Bottom bun
+      const bunBottomGeo = new THREE.CylinderGeometry(1.5, 1.6, 0.4, 32);
+      const bunMaterial = new THREE.MeshStandardMaterial({ color: 0xd4a056, roughness: 0.8 });
+      const bunBottom = new THREE.Mesh(bunBottomGeo, bunMaterial);
+      bunBottom.position.y = -0.8;
+      burger.add(bunBottom);
+      
+      // Patty
+      const pattyGeo = new THREE.CylinderGeometry(1.4, 1.4, 0.25, 32);
+      const pattyMaterial = new THREE.MeshStandardMaterial({ color: 0x5c3d2e, roughness: 0.9 });
+      const patty = new THREE.Mesh(pattyGeo, pattyMaterial);
+      patty.position.y = -0.5;
+      burger.add(patty);
+      
+      // Cheese
+      const cheeseGeo = new THREE.BoxGeometry(2.2, 0.08, 2.2);
+      const cheeseMaterial = new THREE.MeshStandardMaterial({ color: 0xffc107, roughness: 0.7, emissive: 0xffc107, emissiveIntensity: 0.02 });
+      const cheese = new THREE.Mesh(cheeseGeo, cheeseMaterial);
+      cheese.position.y = -0.3;
+      cheese.rotation.y = Math.PI / 4;
+      burger.add(cheese);
+      
+      // Lettuce
+      const lettuceGeo = new THREE.TorusGeometry(1.1, 0.15, 8, 32);
+      const lettuceMaterial = new THREE.MeshStandardMaterial({ color: 0x7cb342, roughness: 0.8 });
+      const lettuce = new THREE.Mesh(lettuceGeo, lettuceMaterial);
+      lettuce.position.y = -0.15;
+      lettuce.rotation.x = Math.PI / 2;
+      burger.add(lettuce);
+      
+      // Top bun
+      const bunTopGeo = new THREE.SphereGeometry(1.5, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2);
+      const bunTopMaterial = new THREE.MeshStandardMaterial({ color: 0xd4a056, roughness: 0.8 });
+      const bunTop = new THREE.Mesh(bunTopGeo, bunTopMaterial);
+      bunTop.position.y = 0.15;
+      burger.add(bunTop);
+      
+      // Sesame seeds
+      const seedGeo = new THREE.SphereGeometry(0.05, 8, 8);
+      const seedMaterial = new THREE.MeshStandardMaterial({ color: 0xfff8e1 });
+      for (let i = 0; i < 15; i++) {
+        const seed = new THREE.Mesh(seedGeo, seedMaterial);
+        const theta = Math.random() * Math.PI;
+        const phi = Math.random() * Math.PI / 2;
+        seed.position.x = 1.4 * Math.sin(phi) * Math.cos(theta);
+        seed.position.z = 1.4 * Math.sin(phi) * Math.sin(theta);
+        seed.position.y = 0.15 + 1.4 * Math.cos(phi);
+        burger.add(seed);
+      }
+      
+      scene.add(burger);
+      camera.position.z = 5;
+      camera.position.y = 0.5;
+      
+      // Particles
+      const particlesGeo = new THREE.BufferGeometry();
+      const particlesCount = 100;
+      const posArray = new Float32Array(particlesCount * 3);
+      
+      for (let i = 0; i < particlesCount * 3; i++) {
+        posArray[i] = (Math.random() - 0.5) * 15;
+      }
+      
+      particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+      const particlesMaterial = new THREE.PointsMaterial({
+        size: 0.02,
+        color: 0xff6b35,
+        transparent: true,
+        opacity: 0.6
+      });
+      
+      const particlesMesh = new THREE.Points(particlesGeo, particlesMaterial);
+      scene.add(particlesMesh);
+      
+      // Animation
+      let mouseX = 0;
+      let mouseY = 0;
+      
+      document.addEventListener('mousemove', (e) => {
+        mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+      });
+      
+      function animate() {
+        requestAnimationFrame(animate);
+        
+        // Rotate burger
+        burger.rotation.y += 0.005;
+        
+        // Float animation
+        burger.position.y = Math.sin(Date.now() * 0.001) * 0.1;
+        
+        // Mouse parallax
+        camera.position.x += (mouseX * 0.5 - camera.position.x) * 0.05;
+        camera.position.y += (mouseY * 0.3 + 0.5 - camera.position.y) * 0.05;
+        camera.lookAt(0, 0, 0);
+        
+        // Rotate particles
+        particlesMesh.rotation.y += 0.001;
+        particlesMesh.rotation.x += 0.0005;
+        
+        renderer.render(scene, camera);
+      }
+      
+      animate();
+      
+      // Resize handler
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+    }
+  </script>
+</body>
+</html>
